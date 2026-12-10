@@ -12,23 +12,17 @@
   #ui-overlay { position: absolute; top: 6px; left: 6px; right: 6px; display: flex; justify-content: space-between; pointer-events: none; font-size: 11px; text-shadow: 1px 1px 2px #000; gap: 4px; }
   .hud-box { background: rgba(0,0,0,0.75); padding: 4px 8px; border: 1px solid #555; border-radius: 4px; }
   #msg-log { position: absolute; top: 36px; left: 6px; right: 6px; background: rgba(0,0,0,0.75); border: 1px solid #444; padding: 4px 8px; font-size: 11px; color: #9f9; pointer-events: none; text-align: center; }
-  
-  /* Сенсорное управление */
   #touch-controls { position: absolute; bottom: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
   .ctrl-group { display: flex; gap: 8px; pointer-events: auto; }
-  .t-btn { width: 54px; height: 54px; border-radius: 12px; background: rgba(40, 40, 40, 0.78); border: 2px solid #888; color: #fff; font-size: 20px; font-weight: bold; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .t-btn { width: 54px; height: 54px; border-radius: 12px; background: rgba(40, 40, 40, 0.78); border: 2px solid #888; color: #fff; font-size: 20px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
   .t-btn:active { background: rgba(90, 160, 90, 0.85); border-color: #fff; }
   .t-btn-small { width: 44px; height: 44px; font-size: 16px; border-radius: 10px; }
-  .t-btn-action { width: 64px; background: rgba(45, 95, 45, 0.85); border-color: #6c6; font-size: 13px; text-align: center; }
-
-  /* Панель граффити */
+  .t-btn-action { width: 72px; background: rgba(45, 95, 45, 0.85); border-color: #6c6; font-size: 11px; text-align: center; }
   #graffiti-bar { position: absolute; top: 68px; left: 6px; background: rgba(0,0,0,0.85); padding: 6px; border: 1px solid #666; border-radius: 6px; display: none; gap: 6px; align-items: center; }
   .color-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; }
-
-  /* Модальные окна */
-  #modal { position: absolute; inset: 0; background: rgba(0,0,0,0.9); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; z-index: 20; overflow-y: auto; }
+  #modal { position: absolute; inset: 0; background: rgba(0,0,0,0.92); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; z-index: 20; overflow-y: auto; }
   #modal h2 { color: #ffcc00; margin-bottom: 8px; font-size: 18px; }
-  #modal p { margin-bottom: 12px; max-width: 520px; line-height: 1.35; font-size: 13px; }
+  #modal p { margin-bottom: 12px; max-width: 520px; line-height: 1.4; font-size: 13px; white-space: pre-line; }
   .btn { background: #2b5c2b; color: #fff; border: 1px solid #5c5; padding: 8px 14px; margin: 4px; font-family: inherit; font-size: 13px; border-radius: 6px; }
 </style>
 </head>
@@ -36,12 +30,10 @@
 
 <div id="game-wrap">
   <canvas id="canvas" width="960" height="600"></canvas>
-  
   <div id="ui-overlay">
-    <div class="hud-box" id="hud-left">Квартира (9 эт.) | День ☀️</div>
+    <div class="hud-box" id="hud-left">Квартира (9 эт.) | День</div>
     <div class="hud-box" id="hud-right">300₽ | Розыск: Нет | Рюкзак: пусто</div>
   </div>
-  
   <div id="msg-log">Используй кнопки внизу для ходьбы и действий.</div>
 
   <div id="graffiti-bar">
@@ -62,7 +54,7 @@
       <div class="t-btn t-btn-small" onclick="toggleNight()">🌗</div>
       <div class="t-btn t-btn-small" onclick="toggleGraffiti()">🎨</div>
       <div class="t-btn t-btn-small" onclick="takePhoto()">📸</div>
-      <div class="t-btn t-btn-action" id="btn-act">ДЕЙСТВ.<br>/ ПИЛИТЬ</div>
+      <div class="t-btn t-btn-action" id="btn-act">ДЕЙСТВ. / ПИЛИТЬ</div>
     </div>
   </div>
 
@@ -81,9 +73,9 @@ const state = {
   money: 300,
   wanted: 0,
   pug: { x: 160, y: 430, dir: 1 },
-  inv: [],
-  collection: [],
-  photos: [],
+  inv: new Array(),
+  collection: new Array(),
+  photos: new Array(),
   food: { soda: false, snacks: false },
   streetSector: 0,
   selectedHouse: 1,
@@ -92,19 +84,19 @@ const state = {
   paintColor: '#ff3333',
   graffitiStrokes: {},
   isDrawing: false,
-  bunkerCrates: [],
+  bunkerCrates: new Array(),
   guard: { x: 760, dir: -1, alert: false, turnTimer: 0 },
   lockProgress: 0
 };
 
-const LOOT_TYPES = [
+const LOOT_TYPES = new Array(
   { name: 'Противогаз ГП-5', price: 450 },
   { name: 'Противогаз ГП-7', price: 800 },
   { name: 'Аптечка АИ-2', price: 300 },
   { name: 'Дозиметр ДП-5В', price: 1100 },
   { name: 'Плащ ОЗК', price: 600 },
-  { name: 'Табличка «Убежище»', price: 500 }
-];
+  { name: 'Табличка Убежище', price: 500 }
+);
 
 function log(text) { msgLog.textContent = text; }
 
@@ -112,26 +104,25 @@ function updateHUD() {
   const locNames = {
     flat: 'Квартира (9 эт.)',
     intercom: 'Подъезд',
-    street: `Улица (${state.streetSector + 1}/5)`,
+    street: 'Улица (' + (state.streetSector + 1) + '/5)',
     shop: 'Пятёрочка',
     bunker: 'ББ-42',
-    roof_lock: `Чердак №${state.selectedHouse}`,
-    roof: `Крыша №${state.selectedHouse}`
+    roof_lock: 'Чердак №' + state.selectedHouse,
+    roof: 'Крыша №' + state.selectedHouse
   };
-  const timeStr = state.isNight ? 'Ночь 🌙' : 'День ☀️';
-  const stars = state.wanted > 0 ? '⭐'.repeat(state.wanted) : 'Нет';
-  const invStr = state.inv.length ? `${state.inv.length} шт.` : 'пусто';
-  document.getElementById('hud-left').textContent = `${locNames[state.scene]} | ${timeStr}`;
-  document.getElementById('hud-right').textContent = `${state.money}₽ | Розыск: ${stars} | Рюкзак: ${invStr}`;
+  const timeStr = state.isNight ? 'Ночь' : 'День';
+  const stars = state.wanted > 0 ? '★'.repeat(state.wanted) : 'Нет';
+  const invStr = state.inv.length ? state.inv.length + ' шт.' : 'пусто';
+  document.getElementById('hud-left').textContent = locNames[state.scene] + ' | ' + timeStr;
+  document.getElementById('hud-right').textContent = state.money + '₽ | Розыск: ' + stars + ' | Рюкзак: ' + invStr;
 }
 
-// Сенсорные и клавиатурные флаги
 const input = { left: false, right: false, holdAct: false };
 
 function bindHold(id, prop, onTap) {
   const el = document.getElementById(id);
-  const start = (e) => { e.preventDefault(); input[prop] = true; if (onTap) onTap(); };
-  const end = (e) => { e.preventDefault(); input[prop] = false; };
+  const start = function(e) { e.preventDefault(); input[prop] = true; if (onTap) onTap(); };
+  const end = function(e) { e.preventDefault(); input[prop] = false; };
   el.addEventListener('touchstart', start, { passive: false });
   el.addEventListener('touchend', end, { passive: false });
   el.addEventListener('mousedown', start);
@@ -141,15 +132,15 @@ function bindHold(id, prop, onTap) {
 
 bindHold('btn-left', 'left');
 bindHold('btn-right', 'right');
-bindHold('btn-act', 'holdAct', () => { if (modal.style.display !== 'flex') interact(); });
+bindHold('btn-act', 'holdAct', function() { if (modal.style.display !== 'flex') interact(); });
 
-window.addEventListener('keydown', e => {
+window.addEventListener('keydown', function(e) {
   if (e.code === 'KeyA' || e.code === 'ArrowLeft') input.left = true;
   if (e.code === 'KeyD' || e.code === 'ArrowRight') input.right = true;
   if (e.code === 'Space') input.holdAct = true;
   if (e.code === 'KeyE' && modal.style.display !== 'flex') interact();
 });
-window.addEventListener('keyup', e => {
+window.addEventListener('keyup', function(e) {
   if (e.code === 'KeyA' || e.code === 'ArrowLeft') input.left = false;
   if (e.code === 'KeyD' || e.code === 'ArrowRight') input.right = false;
   if (e.code === 'Space') input.holdAct = false;
@@ -161,13 +152,16 @@ function toggleNight() {
   updateHUD();
 }
 
-// Рисование пальцем или мышью
 function getCanvasPos(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   return {
     x: (clientX - rect.left) * (canvas.width / rect.width),
     y: (clientY - rect.top) * (canvas.height / rect.height)
   };
+}
+
+function getStrokeKey() {
+  return state.scene + '_' + state.streetSector + '_' + state.selectedHouse;
 }
 
 function startDraw(x, y) {
@@ -177,62 +171,61 @@ function startDraw(x, y) {
     return;
   }
   state.isDrawing = true;
-  const key = state.scene + '_' + state.streetSector + '_' + state.selectedHouse;
-  if (!state.graffitiStrokes[key]) state.graffitiStrokes[key] = [];
-  state.graffitiStrokes[key].push({ color: state.paintColor, points: [getCanvasPos(x, y)] });
+  const key = getStrokeKey();
+  if (!state.graffitiStrokes[key]) state.graffitiStrokes[key] = new Array();
+  state.graffitiStrokes[key].push({ color: state.paintColor, points: new Array(getCanvasPos(x, y)) });
 }
 
 function moveDraw(x, y) {
   if (!state.isDrawing || !state.graffitiMode) return;
-  const key = state.scene + '_' + state.streetSector + '_' + state.selectedHouse;
+  const key = getStrokeKey();
   const strokes = state.graffitiStrokes[key];
   strokes[strokes.length - 1].points.push(getCanvasPos(x, y));
 
   if ((state.scene === 'street' || state.scene === 'intercom') && Math.random() < 0.007) {
     state.isDrawing = false;
     toggleGraffiti(false);
-    const phrases = [
-      '«Ах ты вандал мохнатый! Всю стену измазал!»',
-      '«Щас я полицию вызову, хулиган!»',
-      '«Убирайся отсюда, паразит!»'
-    ];
+    const phrases = new Array(
+      'Ах ты вандал мохнатый! Всю стену измазал!',
+      'Щас я полицию вызову, хулиган!',
+      'Убирайся отсюда, паразит!'
+    );
     state.wanted = Math.min(3, state.wanted + 1);
     updateHUD();
-    showModal('Бабка спалила за граффити!', `${phrases[Math.floor(Math.random() * phrases.length)]}<br><br>Бабка огрела тебя клюкой! Беги домой!`, [
-      { text: 'Бежать!', action: () => { closeModal(); if (state.scene === 'intercom') enterFlat(); } }
-    ]);
+    showModal('Бабка спалила за граффити!', phrases[Math.floor(Math.random() * phrases.length)] + '\n\nБабка огрела тебя клюкой! Беги домой!', new Array(
+      { text: 'Бежать!', action: function() { closeModal(); if (state.scene === 'intercom') enterFlat(); } }
+    ));
   }
 }
 
-canvas.addEventListener('touchstart', e => { if (state.graffitiMode) { e.preventDefault(); startDraw(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
-canvas.addEventListener('touchmove', e => { if (state.graffitiMode) { e.preventDefault(); moveDraw(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
-canvas.addEventListener('touchend', () => state.isDrawing = false);
-canvas.addEventListener('mousedown', e => startDraw(e.clientX, e.clientY));
-canvas.addEventListener('mousemove', e => moveDraw(e.clientX, e.clientY));
-window.addEventListener('mouseup', () => state.isDrawing = false);
+canvas.addEventListener('touchstart', function(e) { if (state.graffitiMode) { e.preventDefault(); startDraw(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+canvas.addEventListener('touchmove', function(e) { if (state.graffitiMode) { e.preventDefault(); moveDraw(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+canvas.addEventListener('touchend', function() { state.isDrawing = false; });
+canvas.addEventListener('mousedown', function(e) { startDraw(e.clientX, e.clientY); });
+canvas.addEventListener('mousemove', function(e) { moveDraw(e.clientX, e.clientY); });
+window.addEventListener('mouseup', function() { state.isDrawing = false; });
 
 function setPaint(c) { state.paintColor = c; }
-function toggleGraffiti(force) {
 Используйте код с осторожностью.
+function toggleGraffiti(force) {
 state.graffitiMode = force !== undefined ? force : !state.graffitiMode;
 document.getElementById('graffiti-bar').style.display = state.graffitiMode ? 'flex' : 'none';
 log(state.graffitiMode ? 'Води пальцем по стене, чтобы рисовать граффити!' : 'Баллончик убран.');
 }
 function takePhoto() {
-const title = state.scene === 'roof' ? Панорама с крыши Дома №${state.selectedHouse} : Снимок (${state.scene});
-state.photos.push({ title, time: state.isNight ? 'Ночь' : 'День' });
-log(📸 Сделано фото: «${title}»!);
+const title = state.scene === 'roof' ? 'Панорама с крыши Дома №' + state.selectedHouse : 'Снимок (' + state.scene + ')';
+state.photos.push({ title: title, time: state.isNight ? 'Ночь' : 'День' });
+log('Сделано фото: ' + title);
 }
 function interact() {
 const px = state.pug.x;
 if (state.scene === 'flat') {
 if (px < 270) openComputer();
 else if (px < 530) {
-const list = state.collection.length ? state.collection.map(i => • ${i.name}).join('
-') : 'Пока пусто. Сгоняй в ББ!';
-showModal('Полка с хабаром', list, [{ text: 'Закрыть', action: closeModal }]);
+const list = state.collection.length ? state.collection.map(function(i) { return '• ' + i.name; }).join('\n') : 'Пока пусто. Сгоняй в ББ!';
+showModal('Полка с хабаром', list, new Array({ text: 'Закрыть', action: closeModal }));
 } else if (px < 720) {
-showModal('Телевизор', 'Новости: «Диггеры снова вскрыли бомбоубежище. Полиция усилила ночные патрули».', [{ text: 'Выключить', action: closeModal }]);
+showModal('Телевизор', 'Новости: Диггеры снова вскрыли бомбоубежище. Полиция усилила ночные патрули.', new Array({ text: 'Выключить', action: closeModal }));
 } else {
 state.scene = 'intercom';
 state.pug.x = 200;
@@ -269,16 +262,16 @@ state.scene = 'street'; state.streetSector = 2; state.pug.x = 480; updateHUD();
 }
 } else if (state.scene === 'bunker') {
 let opened = false;
-state.bunkerCrates.forEach(c => {
+state.bunkerCrates.forEach(function(c) {
 if (!c.opened && Math.abs(px - c.x) < 65) {
 c.opened = true; opened = true;
 state.inv.push(c.loot);
-log(Найден хабар: ${c.loot.name}!);
+log('Найден хабар: ' + c.loot.name + '!');
 updateHUD();
 if (Math.random() < 0.45) {
 state.guard.dir = state.pug.x < state.guard.x ? -1 : 1;
 state.guard.alert = true;
-log('⚠️ Охранник обернулся и заметил тебя! БЕГИ К ВЫХОДУ СЛЕВА!');
+log('Охранник обернулся и заметил тебя! БЕГИ К ВЫХОДУ СЛЕВА!');
 }
 }
 });
@@ -294,7 +287,7 @@ updateHUD();
 } else if (state.scene === 'roof') {
 if (px < 170) {
 if (state.roofLockedBehind) {
-showModal('Чердак закрыт!', 'Дверь заперли снаружи! Беги вправо к пожарной лестнице!', [{ text: 'Понял', action: closeModal }]);
+showModal('Чердак закрыт!', 'Дверь заперли снаружи! Беги вправо к пожарной лестнице!', new Array({ text: 'Понял', action: closeModal }));
 } else {
 state.scene = 'street'; state.streetSector = 4; state.pug.x = 500; updateHUD();
 }
@@ -309,7 +302,7 @@ updateHUD();
 function enterBunker() {
 state.scene = 'bunker'; state.pug.x = 120;
 state.guard = { x: 780, dir: 1, alert: false, turnTimer: 0 };
-state.bunkerCrates = [];
+state.bunkerCrates = new Array();
 for (let i = 0; i < 4; i++) {
 state.bunkerCrates.push({ x: 260 + i * 140, opened: false, loot: LOOT_TYPES[Math.floor(Math.random() * LOOT_TYPES.length)] });
 }
@@ -317,49 +310,60 @@ log('Ты в ББ-42! Вскрывай ящики, но следи за охра
 updateHUD();
 }
 function openComputer() {
-const sellBtns = state.collection.map((item, idx) => ({
-text: Продать ${item.name} (+${item.price}₽),
-action: () => { state.money += item.price; state.collection.splice(idx, 1); updateHUD(); openComputer(); }
-}));
-const photoText = state.photos.length ? state.photos.map(p => 📷 ${p.title} (${p.time})).join('
-') : 'Снимков пока нет.';
-showModal('Компьютер Мопса (Авито и Фото)', <b>Галерея:</b><br>${photoText}<br><br><b>Авито:</b>, [...sellBtns, { text: 'Закрыть', action: closeModal }]);
+const sellBtns = state.collection.map(function(item, idx) {
+return {
+text: 'Продать ' + item.name + ' (+' + item.price + '₽)',
+action: function() { state.money += item.price; state.collection.splice(idx, 1); updateHUD(); openComputer(); }
+};
+});
+const photoText = state.photos.length ? state.photos.map(function(p) { return p.title + ' (' + p.time + ')'; }).join('\n') : 'Снимков пока нет.';
+showModal('Компьютер Мопса (Авито и Фото)', 'ГАЛЕРЕЯ:\n' + photoText + '\n\nАВИТО (продажа):', sellBtns.concat(new Array({ text: 'Закрыть', action: closeModal })));
 }
 function openIntercom() {
-showModal('Домофон подъезда', 'Введи код квартиры (42), чтобы подняться домой:', [
-{ text: 'Ввести 42 (Домой)', action: () => { closeModal(); enterFlat(); } },
+showModal('Домофон подъезда', 'Введи код квартиры (42), чтобы подняться домой:', new Array(
+{ text: 'Ввести 42 (Домой)', action: function() { closeModal(); enterFlat(); } },
 { text: 'Отмена', action: closeModal }
-]);
+));
 }
 function enterFlat() {
 state.scene = 'flat'; state.pug.x = 760; state.wanted = 0;
 if (state.inv.length > 0) {
-state.collection.push(...state.inv);
-log(Дома! На полку добавлено предметов: ${state.inv.length}.);
-state.inv = [];
+state.collection.push.apply(state.collection, state.inv);
+log('Дома! На полку добавлено предметов: ' + state.inv.length);
+state.inv = new Array();
 } else log('Ты вернулся в квартиру на 9 этаж.');
 updateHUD();
 }
 function openHouseSelect() {
-const btns = [1, 2, 3, 4, 5, 6].map(num => ({
-text: Дом №${num},
-action: () => {
+const houses = new Array(1, 2, 3, 4, 5, 6);
+const btns = houses.map(function(num) {
+return {
+text: 'Дом №' + num,
+action: function() {
 state.selectedHouse = num; state.lockProgress = 0; state.scene = 'roof_lock';
 closeModal();
-log(Чердак Дома №${num}. Зажимай кнопку ДЕЙСТВ. / ПИЛИТЬ, чтобы спилить замок!);
+log('Чердак Дома №' + num + '. Зажимай кнопку ДЕЙСТВ. / ПИЛИТЬ!');
 updateHUD();
 }
-}));
-showModal('Выбор дома (Руфинг)', 'Выбери один из 6 домов:', [...btns, { text: 'Отмена', action: closeModal }]);
+};
+});
+showModal('Выбор дома (Руфинг)', 'Выбери один из 6 домов:', btns.concat(new Array({ text: 'Отмена', action: closeModal })));
 }
-function showModal(title, html, buttons) {
-modal.innerHTML = <h2>${title}</h2><p>${html}</p><div></div>;
-const btnWrap = modal.querySelector('div');
-buttons.forEach(b => {
+function showModal(title, text, buttons) {
+modal.innerHTML = '';
+const h2 = document.createElement('h2');
+h2.textContent = title;
+const p = document.createElement('p');
+p.textContent = text;
+const btnWrap = document.createElement('div');
+buttons.forEach(function(b) {
 const el = document.createElement('button');
 el.className = 'btn'; el.textContent = b.text; el.onclick = b.action;
 btnWrap.appendChild(el);
 });
+modal.appendChild(h2);
+modal.appendChild(p);
+modal.appendChild(btnWrap);
 modal.style.display = 'flex';
 }
 function closeModal() { modal.style.display = 'none'; }
@@ -371,7 +375,7 @@ state.lockProgress += 0.9;
 if (state.lockProgress >= 100) {
 state.scene = 'roof'; state.pug.x = 180;
 state.roofLockedBehind = Math.random() < 0.4;
-log('Решётка вскрыта! Ты на крыше! Фоткай (📸) или рисуй (🎨).');
+log('Решётка вскрыта! Ты на крыше! Фоткай или рисуй.');
 updateHUD();
 }
 }
@@ -397,13 +401,13 @@ state.guard.turnTimer++;
 if (state.guard.turnTimer > 160) { state.guard.dir *= -1; state.guard.turnTimer = 0; }
 if (state.guard.dir === -1 && state.pug.x < state.guard.x && state.guard.x - state.pug.x < 360) {
 state.guard.alert = true;
-log('⚠️ Охранник обернулся и заметил тебя! Беги налево к выходу!');
+log('Охранник обернулся и заметил тебя! Беги налево к выходу!');
 }
 } else {
 state.guard.x += (state.pug.x < state.guard.x ? -3.5 : 3.5);
 if (Math.abs(state.guard.x - state.pug.x) < 35) {
-state.inv = []; state.scene = 'street'; state.streetSector = 3; state.pug.x = 500;
-showModal('Пойман охраной!', 'Охранник догнал тебя и отобрал весь хабар!', [{ text: 'Убежать', action: closeModal }]);
+state.inv = new Array(); state.scene = 'street'; state.streetSector = 3; state.pug.x = 500;
+showModal('Пойман охраной!', 'Охранник догнал тебя и отобрал весь хабар!', new Array({ text: 'Убежать', action: closeModal }));
 updateHUD();
 }
 }
@@ -411,17 +415,17 @@ updateHUD();
 }
 function checkStreetEvents() {
 if (Math.random() < 0.12) {
-showModal('Нападение хулигана!', 'Выскочил хулиган с криком: «Иди сюда!»', [
-{ text: 'Отбиться', action: () => { closeModal(); log('Ты отбился от хулигана!'); } },
-{ text: 'Убежать назад', action: () => { state.streetSector = Math.max(0, state.streetSector - 1); updateHUD(); closeModal(); } }
-]);
+showModal('Нападение хулигана!', 'Выскочил хулиган с криком: «Иди сюда!»', new Array(
+{ text: 'Отбиться', action: function() { closeModal(); log('Ты отбился от хулигана!'); } },
+{ text: 'Убежать назад', action: function() { state.streetSector = Math.max(0, state.streetSector - 1); updateHUD(); closeModal(); } }
+));
 return;
 }
 if (state.isNight && Math.random() < 0.18) {
-showModal('Ночной патруль полиции!', 'Полиция остановила тебя на ночной улице.', [
-{ text: 'Показать газяву (Отпустили)', action: () => { closeModal(); log('Патруль отпустил тебя.'); } },
-{ text: 'Убежать во дворы (+1 розыск)', action: () => { state.wanted = Math.min(3, state.wanted + 1); updateHUD(); closeModal(); } }
-]);
+showModal('Ночной патруль полиции!', 'Полиция остановила тебя на ночной улице.', new Array(
+{ text: 'Показать газяву (Отпустили)', action: function() { closeModal(); log('Патруль отпустил тебя.'); } },
+{ text: 'Убежать во дворы (+1 розыск)', action: function() { state.wanted = Math.min(3, state.wanted + 1); updateHUD(); closeModal(); } }
+));
 }
 }
 function draw() {
@@ -430,7 +434,7 @@ if (state.scene === 'flat') {
 ctx.fillStyle = '#2d2620'; ctx.fillRect(0, 0, 960, 480);
 ctx.fillStyle = '#4a3b2c'; ctx.fillRect(0, 480, 960, 120);
 drawProp(150, 360, 120, 120, '#3a4a5a', 'КОМП');
-drawProp(350, 240, 180, 90, '#6b4c35', ПОЛКА (${state.collection.length}));
+drawProp(350, 240, 180, 90, '#6b4c35', 'ПОЛКА (' + state.collection.length + ')');
 drawProp(580, 340, 110, 140, '#222', 'ТВ');
 drawProp(790, 280, 100, 200, '#5c3a21', 'ВЫХОД');
 } else if (state.scene === 'intercom') {
@@ -442,7 +446,7 @@ drawProp(720, 280, 130, 200, '#3b4d3b', 'НА УЛИЦУ');
 ctx.fillStyle = state.isNight ? '#0b1021' : '#5c8ab8'; ctx.fillRect(0, 0, 960, 480);
 ctx.fillStyle = '#2b2b2b'; ctx.fillRect(0, 480, 960, 120);
 if (state.streetSector === 0) drawProp(80, 230, 160, 250, '#4a4e54', 'ПОДЪЕЗД');
-if (state.streetSector === 1) drawProp(300, 300, 320, 180, '#555', 'ГАРАЖИ (Граффити)');
+if (state.streetSector === 1) drawProp(300, 300, 320, 180, '#555', 'ГАРАЖИ');
 if (state.streetSector === 2) drawProp(380, 240, 220, 240, '#2e7d32', 'ПЯТЁРОЧКА');
 if (state.streetSector === 3) drawProp(460, 390, 160, 90, '#3e4a3d', 'ЗАЛАЗ ББ');
 if (state.streetSector === 4) drawProp(380, 180, 260, 300, '#454b54', '6 ДОМОВ');
@@ -451,12 +455,14 @@ ctx.fillStyle = '#d9dedb'; ctx.fillRect(0, 0, 960, 480);
 ctx.fillStyle = '#888'; ctx.fillRect(0, 480, 960, 120);
 drawProp(50, 300, 90, 180, '#2e7d32', 'ВЫХОД');
 drawProp(240, 370, 120, 110, '#c62828', 'КАССА');
-drawProp(500, 310, 180, 170, '#ff8f00', state.food.soda ? 'ПУСТО' : 'ГАЗЯВА/ХРУМКА');
+drawProp(500, 310, 180, 170, '#ff8f00', state.food.soda ? 'ПУСТО' : 'ГАЗЯВА');
 } else if (state.scene === 'bunker') {
 ctx.fillStyle = '#1c241e'; ctx.fillRect(0, 0, 960, 480);
 ctx.fillStyle = '#2a302b'; ctx.fillRect(0, 480, 960, 120);
 drawProp(40, 290, 100, 190, '#4e5d4e', 'ГЕРМОДВЕРЬ');
-state.bunkerCrates.forEach(c => drawProp(c.x - 35, 410, 70, 70, c.opened ? '#333' : '#6d5432', c.opened ? 'Пусто' : 'Ящик'));
+state.bunkerCrates.forEach(function(c) {
+drawProp(c.x - 35, 410, 70, 70, c.opened ? '#333' : '#6d5432', c.opened ? 'Пусто' : 'Ящик');
+});
 ctx.fillStyle = state.guard.alert ? '#ff3333' : '#2b4c7e';
 ctx.fillRect(state.guard.x - 18, 390, 36, 90);
 ctx.fillStyle = '#ffe0b2'; ctx.beginPath(); ctx.arc(state.guard.x, 375, 14, 0, Math.PI * 2); ctx.fill();
@@ -468,7 +474,7 @@ ctx.closePath(); ctx.fill();
 } else if (state.scene === 'roof_lock') {
 ctx.fillStyle = '#181818'; ctx.fillRect(0, 0, 960, 600);
 ctx.fillStyle = '#fff'; ctx.font = '20px Courier New';
-ctx.fillText(ВЗЛОМ РЕШЁТКИ ЧЕРДАКА (ДОМ №${state.selectedHouse}), 240, 200);
+ctx.fillText('ВЗЛОМ РЕШЁТКИ ЧЕРДАКА (ДОМ №' + state.selectedHouse + ')', 240, 200);
 ctx.fillText('Удерживай кнопку ДЕЙСТВ. / ПИЛИТЬ!', 270, 240);
 ctx.strokeStyle = '#5c5'; ctx.strokeRect(280, 280, 400, 30);
 ctx.fillStyle = '#5c5'; ctx.fillRect(280, 280, state.lockProgress * 4, 30);
@@ -478,12 +484,14 @@ ctx.fillStyle = '#3a3a3a'; ctx.fillRect(0, 460, 960, 140);
 drawProp(60, 320, 110, 140, '#555', 'ЧЕРДАК');
 if (state.roofLockedBehind) drawProp(840, 320, 90, 140, '#b71c1c', 'ПОЖАРКА');
 }
-const key = state.scene + '' + state.streetSector + '' + state.selectedHouse;
+const key = getStrokeKey();
 if (state.graffitiStrokes[key]) {
-state.graffitiStrokes[key].forEach(stroke => {
+state.graffitiStrokes[key].forEach(function(stroke) {
 ctx.strokeStyle = stroke.color; ctx.lineWidth = 6; ctx.lineCap = 'round';
 ctx.beginPath();
-stroke.points.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+stroke.points.forEach(function(pt, idx) {
+if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+});
 ctx.stroke();
 });
 }
@@ -499,8 +507,8 @@ ctx.fillText(label, x + 8, y + h / 2);
 }
 function drawPug(x, y, dir) {
 ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1);
-ctx.fillStyle = '#d2b48c'; ctx.beginPath(); ctx.roundRect(-22, 10, 44, 28, 10); ctx.fill();
-ctx.fillStyle = '#8b7355'; ctx.fillRect(-16, 36, 8, 14); ctx.fillRect(8, 36, 8, 14);
+ctx.fillStyle = '#d2b48c'; ctx.fillRect(-22, 10, 44, 28);
+ctx.fillStyle = '#8b7355'; ctx.fillRect(-16, 38, 8, 12); ctx.fillRect(8, 38, 8, 12);
 ctx.strokeStyle = '#8b7355'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(-24, 14, 6, 0, Math.PI * 1.5); ctx.stroke();
 ctx.fillStyle = '#d2b48c'; ctx.beginPath(); ctx.arc(18, 8, 15, 0, Math.PI * 2); ctx.fill();
 ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(26, 10, 7, 0, Math.PI * 2); ctx.fill();
@@ -510,7 +518,8 @@ ctx.restore();
 }
 updateHUD();
 draw();
+updateHUD();
+draw();
 </script>
 </body>
 </html>
-
