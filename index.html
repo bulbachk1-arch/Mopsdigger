@@ -378,8 +378,7 @@ function showBanner(text, color = '#facc15') {
 }
 
 function awardTricks(prefix) {
-  const flips = Math.floor(Math.abs(player.flipAccum) / (Math.PI * 1.7));
-ctx.lineTo(footX, footY);
+  const flips = Math.floor(Math.abs(player.flipAccum) / (Math.PI * 1.7));ctx.lineTo(footX, footY);
 ctx.stroke();
 // Торс (форма гимнаста)
 ctx.strokeStyle = player.suitColor;
@@ -421,5 +420,5 @@ requestAnimationFrame(loop);
 }
 resetPlayer();
 updateGrabUI();
-loop();
- </script></body></html>
+loop(); </script></body></html>
+
