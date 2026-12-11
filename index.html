@@ -3,46 +3,423 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Мопс-Диггер: Полное издание</title>
-<link rel="stylesheet" href="style.css">
+<title>Noomiclone Mobile</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: #12151c;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+    height: 100vh;
+    width: 100vw;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* Верхняя панель HUD */
+  #hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .stats {
+    background: rgba(20, 25, 35, 0.75);
+    backdrop-filter: blur(4px);
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .stats div {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .stats span { color: #38bdf8; }
+  #trick-banner {
+    position: absolute;
+    top: 75px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    font-weight: 900;
+    color: #facc15;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .top-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .top-btn {
+    background: rgba(30, 41, 59, 0.85);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    active: scale(0.95);
+  }
+  .top-btn.active {
+    background: #0284c7;
+    border-color: #38bdf8;
+  }
+
+  /* Нижняя панель сенсорного управления */
+  #controls {
+    position: absolute;
+    bottom: 14px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .ctrl-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .ctrl-row {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    width: 74px;
+    height: 62px;
+    border-radius: 14px;
+    border: 2px solid rgba(255,255,255,0.18);
+    background: rgba(30, 41, 59, 0.8);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .btn.pressed {
+    background: #38bdf8;
+    color: #0f172a;
+    border-color: #fff;
+    transform: scale(0.95);
+  }
+  .btn-grab {
+    width: 92px;
+    height: 132px;
+    background: rgba(16, 185, 129, 0.85);
+    border-color: #6ee7b7;
+    font-size: 14px;
+  }
+  .btn-grab.released {
+    background: rgba(239, 68, 68, 0.85);
+    border-color: #fca5a5;
+  }
+</style>
 </head>
 <body>
-<div id="game-wrap">
-  <canvas id="canvas" width="1024" height="600"></canvas>
 
-  <div id="ui-overlay">
-    <div class="hud-box" id="hud-left">Квартира (9 эт.) | День</div>
-    <div class="hud-box" id="hud-right">400₽ | Розыск: Нет | Рюкзак: 0</div>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div class="stats">
+    <div>ОЧКИ: <span id="score">0</span></div>
+    <div>КОМБО: <span id="combo">x1</span></div>
+    <div>СНАРЯД: <span id="mode-label">Турник</span></div>
   </div>
-  <div id="msg-log">Выйди через дверь справа в подъезд, чтобы отправиться в город.</div>
-
-  <div id="stunt-ui">
-    <div class="stunt-title">УГОЛ ВИЛЛИ (ДЕРЖИ В ЗЕЛЁНОЙ ЗОНЕ 45–75°)</div>
-    <input type="range" id="stunt-slider" min="0" max="100" value="15">
+  <div class="top-btns">
+    <button class="top-btn" id="btn-cam">Камера: Сбоку</button>
+    <button class="top-btn" id="btn-mode">Снаряд: Батут</button>
+    <button class="top-btn" id="btn-slow">Слоу-мо: ВЫКЛ</button>
+    <button class="top-btn" id="btn-reset">Сброс</button>
   </div>
-
-  <div id="graffiti-bar">
-    <div class="color-dot" style="background:#ff3333" onclick="setPaint('#ff3333')"></div>
-    <div class="color-dot" style="background:#33ff55" onclick="setPaint('#33ff55')"></div>
-    <div class="color-dot" style="background:#33ccff" onclick="setPaint('#33ccff')"></div>
-    <div class="color-dot" style="background:#ffcc00" onclick="setPaint('#ffcc00')"></div>
-    <div class="color-dot" style="background:#ffffff" onclick="setPaint('#ffffff')"></div>
-    <button class="btn" onclick="toggleGraffiti(false)">Убрать баллон</button>
-  </div>
-
-  <div id="touch-controls">
-    <div class="ctrl-group">
-      <div class="t-btn" id="btn-left">◀</div>
-      <div class="t-btn" id="btn-right">▶</div>
-    </div>
-    <div class="ctrl-group">
-      <div class="t-btn t-btn-small" onclick="toggleNight()">🌗</div>
-      <div class="t-btn t-btn-small" onclick="toggleGraffiti()">🎨</div>
-      <div class="t-btn t-btn-small" onclick="takePhoto()">📸</div>
-      <div class="t-btn t-btn-action" id="btn-act">ДЕЙСТВ.<br>/ ВЗЛОМ</div>
-    </div>
-  </div>
-
-  <div id="modal"></div>
 </div>
-<script src="game.js"></script></body></html>
+
+<div id="trick-banner"></div>
+
+<div id="controls">
+  <!-- Левая рука: Поза и Винты -->
+  <div class="ctrl-group">
+    <div class="ctrl-row">
+      <div class="btn" id="btn-tuck">ГРУПП.<br>(Сжать)</div>
+      <div class="btn" id="btn-layout">ПРЯМОЕ<br>(Вытянуть)</div>
+    </div>
+    <div class="ctrl-row">
+      <div class="btn" id="btn-twist-l">ВИНТ<br>⬅ ВЛЕВО</div>
+      <div class="btn" id="btn-twist-r">ВИНТ<br>ВПРАВО ➡</div>
+    </div>
+  </div>
+
+  <!-- Правая рука: Хват / Отпустить -->
+  <div class="ctrl-group">
+    <div class="btn btn-grab" id="btn-grab">ОТПУСТИТЬ<br>(Держит)</div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+let W, H;
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Состояние управления
+const input = {
+  tuck: false,
+  layout: false,
+  twistL: false,
+  twistR: false
+};
+
+// Настройки игры
+let cameraMode = 'side'; // 'side' | 'fpv'
+let apparatus = 'bar';   // 'bar' | 'trampoline'
+let slowMo = false;
+let score = 0;
+let combo = 1;
+
+// Координаты мира
+const BAR_POS = { x: 0, y: -120 };
+const FLOOR_Y = 220;
+const MAT = { x: 160, width: 220, y: FLOOR_Y - 18, height: 18 };
+const TRAMP = { x: -120, width: 180, y: FLOOR_Y - 22, height: 22 };
+
+// Физическая модель гимнаста
+const player = {
+  x: BAR_POS.x,
+  y: BAR_POS.y + 85,
+  vx: 0,
+  vy: 0,
+  angle: 0.2,          // Угол сальто (рад)
+  angVel: 0.04,        // Угловая скорость сальто
+  twist: 0,            // Угол винта (рад)
+  twistVel: 0,
+  grabbed: true,
+  grabCooldown: 0,
+  tuckFactor: 0,       // 0 = прямое тело, 1 = полная группировка
+  flipAccum: 0,
+  twistAccum: 0,
+  landed: false,
+  crashed: false,
+  suitColor: '#38bdf8'
+};
+
+function resetPlayer() {
+  player.twist = 0;
+  player.twistVel = 0;
+  player.tuckFactor = 0;
+  player.flipAccum = 0;
+  player.twistAccum = 0;
+  player.landed = false;
+  player.crashed = false;
+  player.grabCooldown = 0;
+
+  if (apparatus === 'bar') {
+    player.grabbed = true;
+    player.angle = 0.35;
+    player.angVel = 0.03;
+    player.x = BAR_POS.x + Math.sin(player.angle) * 85;
+    player.y = BAR_POS.y + Math.cos(player.angle) * 85;
+    player.vx = 0;
+    player.vy = 0;
+  } else {
+    player.grabbed = false;
+    player.x = TRAMP.x;
+    player.y = TRAMP.y - 65;
+    player.vx = 1.5;
+    player.vy = -11;
+    player.angle = 0;
+    player.angVel = 0;
+  }
+}
+
+// Сенсорные обработчики (Мультитач)
+function bindHoldButton(id, key) {
+  const el = document.getElementById(id);
+  const start = (e) => { e.preventDefault(); input[key] = true; el.classList.add('pressed'); };
+  const end = (e) => { e.preventDefault(); input[key] = false; el.classList.remove('pressed'); };
+  el.addEventListener('touchstart', start, { passive: false });
+  el.addEventListener('touchend', end, { passive: false });
+  el.addEventListener('touchcancel', end, { passive: false });
+  el.addEventListener('mousedown', start);
+  el.addEventListener('mouseup', end);
+  el.addEventListener('mouseleave', end);
+}
+
+bindHoldButton('btn-tuck', 'tuck');
+bindHoldButton('btn-layout', 'layout');
+bindHoldButton('btn-twist-l', 'twistL');
+bindHoldButton('btn-twist-r', 'twistR');
+
+// Кнопка Хват / Отпустить
+const grabBtn = document.getElementById('btn-grab');
+function toggleGrab(e) {
+  if (e) e.preventDefault();
+  if (player.landed || player.crashed) {
+    resetPlayer();
+    updateGrabUI();
+    return;
+  }
+  if (player.grabbed) {
+    // Отпускаем турник: переводим угловую скорость в линейную
+    player.grabbed = false;
+    player.grabCooldown = 25;
+    const armLen = 85 * (1 - player.tuckFactor * 0.35);
+    const tangentialV = player.angVel * armLen;
+    player.vx = Math.cos(player.angle) * tangentialV;
+    player.vy = -Math.sin(player.angle) * tangentialV;
+    player.flipAccum = 0;
+    player.twistAccum = 0;
+  } else {
+    // Попытка схватиться за турник в воздухе
+    const dist = Math.hypot(player.x - BAR_POS.x, player.y - BAR_POS.y);
+    if (dist < 105 && player.grabCooldown <= 0) {
+      catchBar();
+    }
+  }
+  updateGrabUI();
+}
+
+function catchBar() {
+  player.grabbed = true;
+  const dx = player.x - BAR_POS.x;
+  const dy = player.y - BAR_POS.y;
+  player.angle = Math.atan2(dx, dy);
+  const tangentialV = player.vx * Math.cos(player.angle) - player.vy * Math.sin(player.angle);
+  player.angVel = tangentialV / 85;
+  player.twist = 0;
+  player.twistVel = 0;
+  awardTricks('Перехват!');
+  updateGrabUI();
+}
+
+function updateGrabUI() {
+  if (player.grabbed) {
+    grabBtn.innerHTML = 'ОТПУСТИТЬ<br>(На турнике)';
+    grabBtn.classList.remove('released');
+  } else {
+    grabBtn.innerHTML = 'ЗАХВАТ<br>(В полете)';
+    grabBtn.classList.add('released');
+  }
+}
+
+grabBtn.addEventListener('touchstart', toggleGrab, { passive: false });
+grabBtn.addEventListener('mousedown', toggleGrab);
+
+// Верхние кнопки
+document.getElementById('btn-cam').addEventListener('click', (e) => {
+  cameraMode = cameraMode === 'side' ? 'fpv' : 'side';
+  e.target.textContent = cameraMode === 'side' ? 'Камера: Сбоку' : 'Камера: От 1 лица';
+  e.target.classList.toggle('active', cameraMode === 'fpv');
+});
+
+document.getElementById('btn-mode').addEventListener('click', (e) => {
+  apparatus = apparatus === 'bar' ? 'trampoline' : 'bar';
+  document.getElementById('mode-label').textContent = apparatus === 'bar' ? 'Турник' : 'Батут';
+  e.target.textContent = apparatus === 'bar' ? 'Снаряд: Батут' : 'Снаряд: Турник';
+  resetPlayer();
+  updateGrabUI();
+});
+
+document.getElementById('btn-slow').addEventListener('click', (e) => {
+  slowMo = !slowMo;
+  e.target.textContent = slowMo ? 'Слоу-мо: ВКЛ' : 'Слоу-мо: ВЫКЛ';
+  e.target.classList.toggle('active', slowMo);
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  combo = 1;
+  document.getElementById('combo').textContent = 'x1';
+  resetPlayer();
+  updateGrabUI();
+});
+
+// Баннер трюков
+let bannerTimeout;
+function showBanner(text, color = '#facc15') {
+  const b = document.getElementById('trick-banner');
+  b.textContent = text;
+  b.style.color = color;
+  b.style.opacity = '1';
+  clearTimeout(bannerTimeout);
+  bannerTimeout = setTimeout(() => { b.style.opacity = '0'; }, 1600);
+}
+
+function awardTricks(prefix) {
+  const flips = Math.floor(Math.abs(player.flipAccum) / (Math.PI * 1.7));
+ctx.lineTo(footX, footY);
+ctx.stroke();
+// Торс (форма гимнаста)
+ctx.strokeStyle = player.suitColor;
+ctx.lineWidth = 12;
+ctx.beginPath();
+ctx.moveTo(0, -18);
+ctx.lineTo(0, 16);
+ctx.stroke();
+// Голова
+ctx.fillStyle = '#fbd38d';
+ctx.beginPath();
+ctx.arc(0, -28 + t * 5, 10, 0, Math.PI * 2);
+ctx.fill();
+// Повязка / лицо для понимания винта
+ctx.fillStyle = '#ef4444';
+ctx.fillRect(-9, -31 + t * 5, 18, 4);
+ctx.restore();
+}
+function drawFirstPersonHands() {
+// В режиме от 1 лица рисуем руки/ноги на периферии экрана
+ctx.save();
+ctx.setTransform(1, 0, 0, 1, 0, 0);
+const t = player.tuckFactor;
+if (t > 0.3) {
+// Видны колени при группировке
+ctx.fillStyle = '#e2e8f0';
+ctx.beginPath();
+ctx.arc(W * 0.35, H - t * 140, 35, 0, Math.PI * 2);
+ctx.arc(W * 0.65, H - t * 140, 35, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.restore();
+}
+// Главный игровой цикл
+function loop() {
+update();
+draw();
+requestAnimationFrame(loop);
+}
+resetPlayer();
+updateGrabUI();
+loop();
+ </script></body></html>
